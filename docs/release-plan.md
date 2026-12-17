@@ -8,6 +8,8 @@ Updated: 30 October 2026
 
 Desktop automation: `.github/workflows/desktop-release.yml` builds Linux x86_64, macOS and Windows x86_64 installers. Manual runs produce artifacts, with optional draft-release creation; version tags create draft releases. See [PACKAGING.md](../PACKAGING.md) for triggers and signing requirements. Public Mac distribution remains pending Developer ID signing/notarization, and Windows code signing is not configured yet.
 
+Mobile automation: a version tag on `master` builds Android and iOS and submits both to their stores. See [Mobile store releases](mobile-release.md) for environment setup and release steps.
+
 The release app identifier is `com.shirishkoirala.linkpad` for Android, iOS, macOS and Linux. Apple test targets use the `.RunnerTests` suffix. Earlier development identifiers are retired; mobile builds with this identifier install as a separate app and may require pairing again. Store records must use the new identifier.
 
 Mac, Linux, Android and iOS have had hands-on testing. Windows final testing is pending. These checks do not yet establish that every release scenario below has passed.

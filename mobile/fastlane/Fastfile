@@ -1,0 +1,68 @@
+require "tmpdir"
+
+IOS_BUNDLE_ID = "com.shirishkoirala.linkpad"
+IOS_TEAM_ID = "6A3A7TGRU9"
+
+def release_notes
+  sh("git", "for-each-ref", "--format=%(contents:subject)%0a%0a%(contents:body)",
+     ios_release_ref, log: false).strip
+end
+
+def ios_release_ref
+  ENV.fetch("IOS_RELEASE_REF") { ENV.fetch("GITHUB_REF") }
+end
+
+def ios_output_dir
+  ENV.fetch("IOS_OUTPUT_DIR") { ENV.fetch("RUNNER_TEMP") }
+end
+
+lane :build_ios do
+  profile = ENV.fetch("IOS_PROFILE_NAME")
+
+  update_code_signing_settings(
+    path: "ios/Runner.xcodeproj",
+    use_automatic_signing: false,
+    targets: ["Runner"],
+    build_configurations: ["Release"],
+    team_id: IOS_TEAM_ID,
+    code_sign_identity: "Apple Distribution",
+    profile_name: profile
+  )
+
+  build_app(
+    workspace: "ios/Runner.xcworkspace",
+    scheme: "Runner",
+    configuration: "Release",
+    export_method: "app-store",
+    export_team_id: IOS_TEAM_ID,
+    export_options: {
+      signingStyle: "manual",
+      signingCertificate: "Apple Distribution",
+      provisioningProfiles: { IOS_BUNDLE_ID => profile }
+    },
+    archive_path: File.join(ios_output_dir, "linkpad.xcarchive"),
+    derived_data_path: File.join(ios_output_dir, "derived-data"),
+    output_directory: ios_output_dir,
+    output_name: "linkpad.ipa"
+  )
+end
+
+lane :publish_ios do
+  Dir.mktmpdir do |directory|
+    key = File.join(directory, "app-store-connect.json")
+    File.write(key, ENV.fetch("APP_STORE_CONNECT_KEY_JSON"), perm: 0o600)
+
+    upload_to_app_store(
+      app_identifier: IOS_BUNDLE_ID,
+      api_key_path: key,
+      ipa: File.join(ios_output_dir, "linkpad.ipa"),
+      app_version: ios_release_ref.delete_prefix("refs/tags/v"),
+      release_notes: { "en-US" => release_notes },
+      skip_screenshots: true,
+      force: true,
+      submit_for_review: true,
+      automatic_release: true,
+      run_precheck_before_submit: false
+    )
+  end
+end

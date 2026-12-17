@@ -32,9 +32,12 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Store bundles are signed in the protected release job.
+            signingConfig = if (providers.environmentVariable("LINKPAD_UNSIGNED_BUNDLE").orNull == "true") {
+                null
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

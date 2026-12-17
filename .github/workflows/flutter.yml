@@ -31,7 +31,7 @@ jobs:
       - run: flutter test
       - run: flutter build apk --debug
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     defaults:
       run:
         working-directory: mobile
