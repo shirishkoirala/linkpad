@@ -3,9 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"github.com/shirishkoirala/linkpad/internal/identity"
-	"github.com/shirishkoirala/linkpad/internal/node"
-	"github.com/shirishkoirala/linkpad/internal/pairingqr"
 	"flag"
 	"image/png"
 	"io"
@@ -16,7 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/liyue201/goqr"
+	"github.com/makiuchi-d/gozxing"
+	"github.com/makiuchi-d/gozxing/qrcode"
+	"github.com/shirishkoirala/linkpad/internal/identity"
+	"github.com/shirishkoirala/linkpad/internal/node"
+	"github.com/shirishkoirala/linkpad/internal/pairingqr"
 )
 
 func TestQRPairingServerHelper(t *testing.T) {
@@ -62,11 +63,15 @@ func TestQRPairingCLIEnrollment(t *testing.T) {
 			img, decodeErr := png.Decode(file)
 			file.Close()
 			if decodeErr == nil {
-				codes, scanErr := goqr.Recognize(img)
-				if scanErr != nil || len(codes) != 1 {
-					t.Fatal("CLI emitted an unreadable QR")
+				bitmap, scanErr := gozxing.NewBinaryBitmapFromImage(img)
+				if scanErr != nil {
+					t.Fatal(scanErr)
 				}
-				if err = json.Unmarshal(codes[0].Payload, &invitation); err != nil {
+				code, scanErr := qrcode.NewQRCodeReader().Decode(bitmap, nil)
+				if scanErr != nil {
+					t.Fatalf("CLI emitted an unreadable QR: %v", scanErr)
+				}
+				if err = json.Unmarshal([]byte(code.GetText()), &invitation); err != nil {
 					t.Fatal(err)
 				}
 				break
