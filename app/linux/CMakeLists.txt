@@ -129,15 +129,15 @@ endif()
 
 # Bundle the existing Go input server beside the Flutter runtime.
 find_program(GO_EXECUTABLE go REQUIRED)
+get_filename_component(LINKPAD_GO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../server" ABSOLUTE)
 file(GLOB_RECURSE LINKPAD_GO_SOURCES CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/../../cmd/*.go"
-  "${CMAKE_CURRENT_SOURCE_DIR}/../../internal/*.go")
+  "${LINKPAD_GO_DIR}/*.go")
 set(LINKPAD_SERVER "${CMAKE_CURRENT_BINARY_DIR}/linkpad-server")
 add_custom_command(OUTPUT "${LINKPAD_SERVER}"
   COMMAND ${CMAKE_COMMAND} -E env CGO_ENABLED=0 GOOS=linux
-    ${GO_EXECUTABLE} build -trimpath -o "${LINKPAD_SERVER}" ./cmd/linkpad
-  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../.."
-  DEPENDS ${LINKPAD_GO_SOURCES} "${CMAKE_CURRENT_SOURCE_DIR}/../../go.mod" "${CMAKE_CURRENT_SOURCE_DIR}/../../go.sum"
+    ${GO_EXECUTABLE} build -trimpath -o "${LINKPAD_SERVER}" .
+  WORKING_DIRECTORY "${LINKPAD_GO_DIR}"
+  DEPENDS ${LINKPAD_GO_SOURCES} "${LINKPAD_GO_DIR}/go.mod" "${LINKPAD_GO_DIR}/go.sum"
   VERBATIM)
 add_custom_target(linkpad_server ALL DEPENDS "${LINKPAD_SERVER}")
 add_dependencies(${BINARY_NAME} linkpad_server)

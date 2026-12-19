@@ -8,16 +8,16 @@ The Go server now includes a Windows `SendInput` backend. It supports relative m
 
 ## Build and run
 
-On Windows with the Go version required by `go.mod`:
+On Windows with the Go version required by `server/go.mod`, run these commands from `server/`:
 
 ```powershell
-go build -o linkpad-windows-x86_64.exe ./cmd/linkpad
+go build -o linkpad-windows-x86_64.exe .
 .\linkpad-windows-x86_64.exe -listen 0.0.0.0:4747 -pair -allow-pointer
 ```
 
 Run as the logged-in desktop user. Allow the server on your trusted private network in Windows Firewall when prompted; the phone needs access to TCP 4747. Pair with the displayed QR code as on other platforms. Keep pairing secrets private.
 
-For the graphical app, run `flutter build windows --release` from `mobile/`. The Windows runner bundles the Go helper automatically. The per-user installer and GitHub Actions job are documented in [PACKAGING.md](../PACKAGING.md). The command-line executable remains available separately.
+For the graphical app, run `flutter build windows --release` from `app/`. The Windows runner bundles the Go helper automatically. The per-user installer and GitHub Actions job are documented in [PACKAGING.md](../PACKAGING.md). The command-line executable remains available separately.
 
 ## Session and permission limits
 
@@ -42,8 +42,10 @@ From the repository root:
 
 ```sh
 mkdir -p bin/windows-input-test
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go test -c -o bin/windows-input-test/pointer.test.exe ./internal/pointer
-docker build --platform linux/amd64 -f mobile/tool/windows-input.Dockerfile -t linkpad-windows-input-test bin/windows-input-test
+cd server
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go test -c -o ../bin/windows-input-test/pointer.test.exe ./internal/pointer
+cd ..
+docker build --platform linux/amd64 -f app/tool/windows-input.Dockerfile -t linkpad-windows-input-test bin/windows-input-test
 docker run --rm --platform linux/amd64 linkpad-windows-input-test
 ```
 

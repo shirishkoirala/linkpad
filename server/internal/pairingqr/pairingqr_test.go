@@ -19,7 +19,7 @@ import (
 
 func fixture(t *testing.T) Invitation {
 	t.Helper()
-	data, err := os.ReadFile("../../protocol/testdata/pairing.json")
+	data, err := os.ReadFile("../../../docs/protocol/testdata/pairing.json")
 	if err != nil {
 		t.Fatal(err)
 	}

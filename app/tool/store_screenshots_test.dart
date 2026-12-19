@@ -1,4 +1,4 @@
-// Run from mobile/: flutter test tool/store_screenshots_test.dart --concurrency=1
+// Run from app/: flutter test tool/store_screenshots_test.dart --concurrency=1
 import 'dart:io';
 import 'dart:ui' as ui;
 

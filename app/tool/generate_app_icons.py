@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Resize the approved Linkpad artwork into the existing iOS/Android icon slots.
 
-Run on macOS: python3 mobile/tool/generate_app_icons.py
+Run on macOS: python3 app/tool/generate_app_icons.py
 Uses the built-in sips utility; no third-party imaging dependencies.
 """
 

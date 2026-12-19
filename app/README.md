@@ -6,7 +6,7 @@ See the [main README](../README.md) for downloads and setup, [desktop packaging]
 
 ## Development
 
-Use Flutter 3.47.7, matching CI, and the Go version in `../go.mod` for desktop helper builds. Install the native build tools for your target platform.
+Use Flutter 3.47.7, matching CI, and the Go version in `../server/go.mod` for desktop helper builds. Install the native build tools for your target platform.
 
 ```sh
 flutter pub get

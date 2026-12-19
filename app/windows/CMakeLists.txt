@@ -8,16 +8,16 @@ set(BINARY_NAME "Linkpad")
 
 # Ship the Go server alongside the GUI; communicate over private stdio pipes.
 find_program(GO_EXECUTABLE go REQUIRED)
-get_filename_component(LINKPAD_REPO "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+get_filename_component(LINKPAD_GO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../server" ABSOLUTE)
 file(GLOB_RECURSE LINKPAD_GO_SOURCES CONFIGURE_DEPENDS
-  "${LINKPAD_REPO}/cmd/*.go" "${LINKPAD_REPO}/internal/*.go")
+  "${LINKPAD_GO_DIR}/*.go")
 set(LINKPAD_SERVER "${CMAKE_CURRENT_BINARY_DIR}/linkpad-server.exe")
 add_custom_command(OUTPUT "${LINKPAD_SERVER}"
   COMMAND ${CMAKE_COMMAND} -E env CGO_ENABLED=0 GOOS=windows GOARCH=amd64
     "${GO_EXECUTABLE}" build -trimpath "-ldflags=-H=windowsgui"
-    -o "${LINKPAD_SERVER}" ./cmd/linkpad
-  WORKING_DIRECTORY "${LINKPAD_REPO}"
-  DEPENDS ${LINKPAD_GO_SOURCES} "${LINKPAD_REPO}/go.mod" "${LINKPAD_REPO}/go.sum"
+    -o "${LINKPAD_SERVER}" .
+  WORKING_DIRECTORY "${LINKPAD_GO_DIR}"
+  DEPENDS ${LINKPAD_GO_SOURCES} "${LINKPAD_GO_DIR}/go.mod" "${LINKPAD_GO_DIR}/go.sum"
   VERBATIM)
 add_custom_target(linkpad_server ALL DEPENDS "${LINKPAD_SERVER}")
 

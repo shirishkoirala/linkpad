@@ -24,7 +24,7 @@ See [GitHub environment configuration](https://docs.github.com/en/actions/how-to
 
 ## Release both apps
 
-1. Update `mobile/pubspec.yaml` to `MAJOR.MINOR.PATCH+BUILD`. Pick a new version and a build number higher than those already uploaded to the stores.
+1. Update `app/pubspec.yaml` to `MAJOR.MINOR.PATCH+BUILD`. Pick a new version and a build number higher than those already uploaded to the stores.
 2. Merge the release commit into `master`. Create an annotated `vMAJOR.MINOR.PATCH` tag on that commit. Use the tag message for the English store release notes, up to 500 characters.
 3. Push the tag. Version tags also trigger the existing desktop release workflow.
 4. Approve the two mobile deployments in GitHub Actions. Android publishes to Google Play production subject to Play review and publishing settings. iOS submits the build to App Review and requests automatic release after approval.

@@ -10,13 +10,13 @@ Local environment: macOS arm64, Go 1.26.5, JDK 17, Android SDK 35.
 
 - `go test -race ./...`: persistent identity, private key permissions, wrong server pin rejection, mutual TLS client-certificate requirement, unpaired-device denial, bad/expired/single-use pairing tokens, concurrent token consumption, failed persistence, persisted trust, negotiated capability dispatch, malformed/version-mismatched messages, oversized frames, denied browser Origin and pointer bounds. Pointer integration uses a fake backend; it does not inject input into the developer machine.
 - `go vet ./...`.
-- Native macOS/cgo executable build: `go build -o bin/linkpad ./cmd/linkpad`.
+- Native macOS/cgo executable build (current layout, from `server/`): `go build -o ../bin/linkpad .`.
 - No-cgo cross-builds for linux/amd64, windows/amd64 and darwin/amd64. These use the explicitly unavailable pointer stub.
 - Built executable smoke test: first enrollment, a second invocation reconnecting from the same persisted identity and wrong-pin rejection over real localhost TLS/WebSocket. No mouse input performed.
 
 ## Original native Android client (historical)
 
-The standalone `android/` project was retired on 30 October 2026. The following records describe that original implementation, not the maintained Flutter app in `mobile/`.
+The standalone `android/` project was retired on 30 October 2026. The following records describe that original implementation, not the maintained Flutter app in `app/`.
 
 ### Android passed
 

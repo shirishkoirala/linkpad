@@ -1,5 +1,5 @@
 // NODE_PATH must point to an installed Playwright package directory.
-// Run from the repository root: node mobile/tool/export_store_panels.cjs
+// Run from the repository root: node app/tool/export_store_panels.cjs
 const {chromium} = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs/promises');

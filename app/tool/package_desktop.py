@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
-MOBILE = REPO / 'mobile'
+APP = REPO / 'app'
 
 
 def run(*args, **kwargs):
@@ -27,7 +27,7 @@ def checksum(path):
 
 
 def version_from_project():
-    match = re.search(r'^version:\s*(\S+)', (MOBILE / 'pubspec.yaml').read_text(), re.M)
+    match = re.search(r'^version:\s*(\S+)', (APP / 'pubspec.yaml').read_text(), re.M)
     return match.group(1).split('+')[0]
 
 
@@ -40,7 +40,7 @@ def mac(args):
     if args.notary_profile and identity == '-':
         raise ValueError('Notarization requires a Developer ID Application identity.')
     if not args.skip_build:
-        run('flutter', 'build', 'macos', '--release', cwd=MOBILE)
+        run('flutter', 'build', 'macos', '--release', cwd=APP)
     app = args.app.resolve()
     helper = app / 'Contents/Resources/linkpad-server'
     if not helper.is_file():
@@ -68,7 +68,7 @@ def mac(args):
             if not item.is_symlink():
                 run('codesign', *sign_options, item)
         run('codesign', *sign_options, '--entitlements',
-            MOBILE / 'macos/Runner/Release.entitlements', copied)
+            APP / 'macos/Runner/Release.entitlements', copied)
         run('codesign', '--verify', '--deep', '--strict', '--verbose=2', copied)
         if args.notary_profile:
             archive = Path(temporary) / 'Linkpad.zip'
@@ -103,21 +103,21 @@ def mac(args):
 def linux(args):
     if args.docker:
         command = ['docker', 'run', '--rm', '--platform', 'linux/amd64',
-                   '--mount', f'type=bind,source={MOBILE / "tool"},target=/work/mobile/tool,readonly',
-                   '--mount', f'type=bind,source={MOBILE / "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png"},target=/icon.png,readonly',
+                   '--mount', f'type=bind,source={APP / "tool"},target=/work/app/tool,readonly',
+                   '--mount', f'type=bind,source={APP / "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png"},target=/icon.png,readonly',
                    '--mount', f'type=bind,source={args.output},target=/output']
-        bundle = '/work/mobile/build/linux/x64/release/bundle'
+        bundle = '/work/app/build/linux/x64/release/bundle'
         if args.bundle:
             command += ['--mount', f'type=bind,source={args.bundle.resolve()},target=/bundle,readonly']
             bundle = '/bundle'
-        command += [args.image, 'python3', '/work/mobile/tool/package_desktop.py', 'linux',
+        command += [args.image, 'python3', '/work/app/tool/package_desktop.py', 'linux',
                     '--bundle', bundle, '--icon', '/icon.png',
                     '--output', '/output', '--version', args.version]
         run(*command)
         return
     if sys.platform != 'linux' or platform.machine() not in ('x86_64', 'amd64'):
         raise ValueError('Build the amd64 Debian package on Linux x86_64, or use --docker.')
-    bundle = (args.bundle or MOBILE / 'build/linux/x64/release/bundle').resolve()
+    bundle = (args.bundle or APP / 'build/linux/x64/release/bundle').resolve()
     for name in ('linkpad_controller', 'lib/linkpad-server', 'lib/libflutter_linux_gtk.so', 'data/icudtl.dat'):
         if not (bundle / name).is_file():
             raise ValueError(f'Missing release bundle file: {bundle / name}')
@@ -203,7 +203,7 @@ def windows_runtime():
 def windows(args):
     if sys.platform != 'win32' or platform.machine().lower() not in ('amd64', 'x86_64'):
         raise ValueError('Create the Windows x86_64 installer on Windows x64.')
-    bundle = (args.bundle or MOBILE / 'build/windows/x64/runner/Release').resolve()
+    bundle = (args.bundle or APP / 'build/windows/x64/runner/Release').resolve()
     for name in ('Linkpad.exe', 'linkpad-server.exe', 'flutter_windows.dll', 'data/icudtl.dat', 'data/app.so'):
         if not (bundle / name).is_file():
             raise ValueError(f'Missing release bundle file: {bundle / name}')
@@ -237,7 +237,7 @@ def windows(args):
             'CloseApplications=yes\nRestartApplications=no\nUninstallDisplayIcon={app}\\Linkpad.exe\n'
             'Compression=lzma2\nSolidCompression=yes\nWizardStyle=modern\n'
             f'OutputDir={quoted(args.output)}\nOutputBaseFilename={destination.stem}\n'
-            f'SetupIconFile={quoted(MOBILE / "windows/runner/resources/app_icon.ico")}\n'
+            f'SetupIconFile={quoted(APP / "windows/runner/resources/app_icon.ico")}\n'
             '[Files]\n'
             f'Source: {quoted(payload / "*")}; DestDir: "{{app}}"; Flags: ignoreversion recursesubdirs createallsubdirs\n'
             '[Icons]\nName: "{group}\\Linkpad"; Filename: "{app}\\Linkpad.exe"\n'
@@ -258,7 +258,7 @@ def main():
         item.add_argument('--version')
         item.add_argument('--output', type=Path, default=REPO / 'bin/releases')
         if name == 'macos':
-            item.add_argument('--app', type=Path, default=MOBILE / 'build/macos/Build/Products/Release/Linkpad.app')
+            item.add_argument('--app', type=Path, default=APP / 'build/macos/Build/Products/Release/Linkpad.app')
             item.add_argument('--skip-build', action='store_true')
             item.add_argument('--identity', default='-')
             item.add_argument('--notary-profile')
@@ -269,7 +269,7 @@ def main():
             item.add_argument('--bundle', type=Path)
             item.add_argument('--docker', action='store_true')
             item.add_argument('--image', default='linkpad-linux-test')
-            item.add_argument('--icon', type=Path, default=MOBILE / 'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png')
+            item.add_argument('--icon', type=Path, default=APP / 'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png')
     args = parser.parse_args()
     args.version = args.version or version_from_project()
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:[-.][A-Za-z0-9.]+)?', args.version):

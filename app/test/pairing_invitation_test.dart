@@ -9,7 +9,9 @@ void main() {
 
   setUp(() {
     fixture =
-        jsonDecode(File('../protocol/testdata/pairing.json').readAsStringSync())
+        jsonDecode(
+              File('../docs/protocol/testdata/pairing.json').readAsStringSync(),
+            )
             as Map<String, dynamic>;
   });
 

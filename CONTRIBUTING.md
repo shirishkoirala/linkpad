@@ -4,15 +4,20 @@ Open issues and pull requests in [shirishkoirala/linkpad](https://github.com/shi
 
 ## Checks
 
-From the repository root:
+Run the Go checks from `server/`:
 
 ```sh
 go test -race ./...
 go vet ./...
-python3 mobile/tool/test_package_windows.py
 ```
 
-For shared Flutter changes, from `mobile/`:
+From the repository root, check Windows packaging with:
+
+```sh
+python3 app/tool/test_package_windows.py
+```
+
+For shared Flutter changes, from `app/`:
 
 ```sh
 dart format --output=none --set-exit-if-changed lib test

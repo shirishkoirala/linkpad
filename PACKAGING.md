@@ -4,7 +4,7 @@
 
 The **Desktop release** workflow builds Linux x86_64, macOS and Windows x86_64 installers on native runners, runs Go race tests/vet and Flutter analysis/tests, and retains installers and checksums as Actions artifacts. Tag-triggered runs attach them to a **draft** GitHub Release. It never publishes a release automatically.
 
-Run it from **Actions → Desktop release → Run workflow**, or push a tag such as `v0.1.0`. A tag must match the version in `mobile/pubspec.yaml` (without the `+build` suffix). Manual runs use the version from the selected source ref and build artifacts only by default; enable **Create/update a draft release** when ready. Build all installers from the same approved commit.
+Run it from **Actions → Desktop release → Run workflow**, or push a tag such as `v0.1.0`. A tag must match the version in `app/pubspec.yaml` (without the `+build` suffix). Manual runs use the version from the selected source ref and build artifacts only by default; enable **Create/update a draft release** when ready. Build all installers from the same approved commit.
 
 Artifacts appear under `desktop-Linux`, `desktop-macOS` and `desktop-Windows`. Failed builds prevent the draft-release job. Reruns can replace assets in a draft from the same commit, but refuse to overwrite a published release or a draft from another commit. When replacing a draft, remove any obsolete installer asset before publishing (for example, an old `macos-local.dmg` after signing is enabled).
 
@@ -13,10 +13,10 @@ Artifacts appear under `desktop-Linux`, `desktop-macOS` and `desktop-Windows`. F
 On Windows x64 with Flutter, Go, Visual Studio's C++ desktop workload and Inno Setup 6.3 or newer installed:
 
 ```powershell
-cd mobile
+cd app
 flutter build windows --release
 cd ..
-python mobile/tool/package_desktop.py windows
+python app/tool/package_desktop.py windows
 ```
 
 The installer is `bin/releases/Linkpad-0.1.0-windows-x86_64-setup.exe`, with a `.sha256` checksum. It installs the GUI, bundled Go helper, plugins and Visual C++ runtime DLLs into the current user's Local AppData Programs directory and adds a Start menu entry. Administrator access is not required for installation. No firewall rule, service or automatic startup is enabled by the installer. Start-at-login remains an explicit setting in the app.
@@ -57,7 +57,7 @@ directory, outside the installation.
 With Flutter, Go, and Xcode installed:
 
 ```sh
-python3 mobile/tool/package_desktop.py macos
+python3 app/tool/package_desktop.py macos
 ```
 
 This builds the current release app and produces
@@ -75,7 +75,7 @@ with its private key, and configure a notarization keychain profile through
 replace Developer ID signing for this workflow. Then run:
 
 ```sh
-python3 mobile/tool/package_desktop.py macos \
+python3 app/tool/package_desktop.py macos \
   --identity 'Developer ID Application: YOUR NAME (TEAMID)' \
   --notary-profile linkpad-notary
 ```
@@ -95,15 +95,15 @@ On Linux x86_64, build the app as described in `DESKTOP.md`, install
 `dpkg-dev`, and package it:
 
 ```sh
-python3 mobile/tool/package_desktop.py linux \
-  --bundle mobile/build/linux/x64/release/bundle
+python3 app/tool/package_desktop.py linux \
+  --bundle app/build/linux/x64/release/bundle
 ```
 
 On a Mac with Docker, first create the tested Linux image/bundle:
 
 ```sh
-python3 mobile/tool/test_linux_container.py
-python3 mobile/tool/package_desktop.py linux --docker
+python3 app/tool/test_linux_container.py
+python3 app/tool/package_desktop.py linux --docker
 ```
 
 `--docker` packages the bundle already in the `linkpad-linux-test` image; it does
@@ -140,7 +140,7 @@ scripts that start processes or edit users' home directories.
 
 ## Versions and verification
 
-The default package version comes from `mobile/pubspec.yaml`, without the
+The default package version comes from `app/pubspec.yaml`, without the
 mobile build-number suffix. Update that version before a release and rebuild
 both platforms. `--version 0.2.0` overrides the package version; `--output PATH`
 overrides the output directory. The Linux bundle must be built from the matching
