@@ -60,7 +60,7 @@ Keep QR codes, pairing secrets and private keys private. Removing or replacing a
 
 ## Build from source
 
-Use the Go version specified in [server/go.mod](server/go.mod) and Flutter **3.47.7**, matching CI. Install the platform build tools: Xcode for Apple platforms, Android SDK and a compatible JDK for Android, Visual Studio's C++ desktop workload for Windows, or GTK/CMake/Ninja development packages for Linux. See [PACKAGING.md](PACKAGING.md) for desktop dependencies and installer tooling.
+Use the Go version specified in [server/go.mod](server/go.mod) and Flutter **3.47.7**, matching CI. Install the platform build tools: Xcode for Apple platforms, Android SDK and a compatible JDK for Android, Visual Studio's C++ desktop workload for Windows, or GTK/CMake/Ninja development packages for Linux. See [desktop packaging guide](docs/release/desktop.md) for desktop dependencies and installer tooling.
 
 ### Flutter apps
 
@@ -118,7 +118,7 @@ To create a release:
 
 Manual runs from **Actions → Desktop release → Run workflow** produce artifacts by default. Select **Create/update a draft release** when wanted. A published release cannot be overwritten, and an existing draft from another commit must be removed or replaced with a new version before retrying. Keep a correctly created tag when removing an obsolete draft.
 
-See [PACKAGING.md](PACKAGING.md) for artifact locations, signing/notarization secrets and local packaging. Public Mac signing/notarization and Windows code signing remain separate release requirements.
+See [desktop packaging guide](docs/release/desktop.md) for artifact locations, signing/notarization secrets and local packaging. Public Mac signing/notarization and Windows code signing remain separate release requirements.
 
 ## Project and testing
 
@@ -133,7 +133,7 @@ See [PACKAGING.md](PACKAGING.md) for artifact locations, signing/notarization se
 | `assets/release/` | Store descriptions, promotional graphics and screenshot assets |
 | `.github/workflows/` | Automated tests, builds and desktop release workflow |
 
-See [VALIDATION.md](VALIDATION.md) for test history, [Windows input](docs/windows-input.md) for native and Docker/Wine test details, and the [release plan](docs/release-plan.md) for outstanding work. Docker checks do not replace physical desktop testing.
+See the [documentation index](docs/README.md) for setup guides, release instructions, protocol specs, and validation records.
 
 ## Support and contributing
 

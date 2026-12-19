@@ -91,7 +91,7 @@ selects another bundle. The package version must match its Info.plist.
 
 ## Linux amd64 Debian package
 
-On Linux x86_64, build the app as described in `DESKTOP.md`, install
+On Linux x86_64, build the app as described in the [desktop guide](../desktop/README.md#build-and-package), install
 `dpkg-dev`, and package it:
 
 ```sh

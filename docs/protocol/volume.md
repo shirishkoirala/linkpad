@@ -11,7 +11,8 @@ barriers and bounded queue; reconnect clears pending commands.
 
 macOS sends system-defined media key down/up events. Linux X11 sends
 XF86AudioLowerVolume, XF86AudioMute, or XF86AudioRaiseVolume using XTest; the
-active desktop session handles the system volume and its normal HUD. Both
+active desktop session handles the system volume and its normal HUD. Windows
+sends the corresponding volume keys through its native keyboard backend. The
 backends balance press/release events. No shell commands or audio service
 credentials are sent over the network.
 

@@ -17,7 +17,7 @@ go build -o linkpad-windows-x86_64.exe .
 
 Run as the logged-in desktop user. Allow the server on your trusted private network in Windows Firewall when prompted; the phone needs access to TCP 4747. Pair with the displayed QR code as on other platforms. Keep pairing secrets private.
 
-For the graphical app, run `flutter build windows --release` from `app/`. The Windows runner bundles the Go helper automatically. The per-user installer and GitHub Actions job are documented in [PACKAGING.md](../PACKAGING.md). The command-line executable remains available separately.
+For the graphical app, run `flutter build windows --release` from `app/`. The Windows runner bundles the Go helper automatically. The per-user installer and GitHub Actions job are documented in [desktop packaging guide](../release/desktop.md). The command-line executable remains available separately.
 
 ## Session and permission limits
 

@@ -1,6 +1,6 @@
 # Linkpad desktop app
 
-The shared Flutter app provides a graphical desktop server for macOS, Windows and Linux. It bundles the Go helper, so installed users do not need Go or a terminal. Get installers from [GitHub Releases](https://github.com/shirishkoirala/linkpad/releases/latest); see [PACKAGING.md](PACKAGING.md) for installer builds and signing requirements.
+The shared Flutter app provides a graphical desktop server for macOS, Windows and Linux. It bundles the Go helper, so installed users do not need Go or a terminal. Get installers from [GitHub Releases](https://github.com/shirishkoirala/linkpad/releases/latest); see [desktop packaging guide](../release/desktop.md) for installer builds and signing requirements.
 
 ## Setup and use
 
@@ -23,7 +23,7 @@ Enable Linkpad under **System Settings → Privacy & Security → Accessibility*
 
 Use the per-user x86_64 installer, then open Linkpad from the Start menu. The helper runs without a separate console window and communicates with the app over private pipes. Run in your normal logged-in desktop session.
 
-Allow Linkpad on the Private network if Windows Firewall asks. The installer does not add firewall rules or require administrator access. Secure lock/UAC desktops cannot be controlled, and administrator apps may reject input from a standard-permission server. See [Windows input](docs/windows-input.md) for details and verification records.
+Allow Linkpad on the Private network if Windows Firewall asks. The installer does not add firewall rules or require administrator access. Secure lock/UAC desktops cannot be controlled, and administrator apps may reject input from a standard-permission server. See [Windows input](windows-input.md) for details and verification records.
 
 ### Linux
 
@@ -35,7 +35,7 @@ The packaged x86_64 build targets Ubuntu 24.04 / Linux Mint 22-compatible system
 
 Closing the window keeps the server running when a tray/menu-bar host is available. **Open Linkpad** restores the window; **Quit Linkpad** stops the helper and releases held input. If tray initialization fails, closing the window quits instead. Some Linux desktops require an AppIndicator extension; minimizing keeps the app running when no tray is available.
 
-Start-at-login is optional. Install into a stable location before enabling it. Windows uses the current user's startup registration, macOS uses login items, and Linux uses an autostart desktop entry. Turn off start-at-login before uninstalling. Do not enable another Linkpad service on the same port; see [LINUX-SERVICE.md](LINUX-SERVICE.md) if migrating from a Linux service.
+Start-at-login is optional. Install into a stable location before enabling it. Windows uses the current user's startup registration, macOS uses login items, and Linux uses an autostart desktop entry. Turn off start-at-login before uninstalling. Do not enable another Linkpad service on the same port; see the [Linux CLI autostart guide](linux-cli-autostart.md) if migrating from a Linux service.
 
 ## Network discovery and pairing
 
@@ -60,7 +60,7 @@ flutter build windows --release
 flutter build linux --release
 ```
 
-Build only the relevant target on each machine. Native build tooling and Go are required. macOS bundles `Contents/Resources/linkpad-server`, Windows places `linkpad-server.exe` beside `Linkpad.exe`, and Linux places `linkpad-server` in the bundle's `lib/` directory. Distribute the complete bundle or use the installers described in [PACKAGING.md](PACKAGING.md).
+Build only the relevant target on each machine. Native build tooling and Go are required. macOS bundles `Contents/Resources/linkpad-server`, Windows places `linkpad-server.exe` beside `Linkpad.exe`, and Linux places `linkpad-server` in the bundle's `lib/` directory. Distribute the complete bundle or use the installers described in [desktop packaging guide](../release/desktop.md).
 
 For Linux container verification on a Mac or Linux Docker host, from the repository root:
 
@@ -78,4 +78,4 @@ The helper uses the same default server state directory as the CLI: the user's c
 
 Closing the parent pipe stops the listener and releases active drags. Quit waits for shutdown and escalates only if the helper fails to stop. A crashed helper is shown as stopped and can be restarted. For development only, `LINKPAD_SERVER_BINARY` overrides the bundled helper path.
 
-**Copy diagnostics** includes backend errors and connection state while excluding pairing invitations and secrets. See [VALIDATION.md](VALIDATION.md) for test history and [the release plan](docs/release-plan.md) for remaining installation and signing checks.
+**Copy diagnostics** includes backend errors and connection state while excluding pairing invitations and secrets. See [GitHub Actions](https://github.com/shirishkoirala/linkpad/actions) for current automated results and the [validation record](../validation/desktop-and-native-android.md) for test history.

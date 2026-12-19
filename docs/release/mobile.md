@@ -1,6 +1,6 @@
 # Mobile store releases
 
-Linkpad uses GitHub-hosted Actions runners. The Flutter controller workflow checks pushes and pull requests, including forks. Store releases use a separate workflow with read-only repository permissions and GitHub environment secrets.
+Linkpad uses GitHub-hosted Actions runners. The Flutter controller workflow checks pull requests, including forks. Store releases use a separate workflow with read-only repository permissions and GitHub environment secrets.
 
 ## Configure GitHub
 

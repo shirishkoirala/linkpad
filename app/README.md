@@ -2,7 +2,7 @@
 
 This project contains the Android/iOS controllers and the macOS, Windows and Linux desktop apps. The standalone Kotlin Android client has been retired. The `android/` folder here is Flutter's required Android platform target, not a second app.
 
-See the [main README](../README.md) for downloads and setup, [desktop packaging](../PACKAGING.md) for installers, and [current validation](../VALIDATION.md) for verification records.
+See the [main README](../README.md) for downloads and setup, [desktop packaging](../docs/release/desktop.md) for installers, and [documentation index](../docs/README.md) for platform guides and verification records.
 
 ## Development
 
@@ -19,11 +19,11 @@ Android requires API 29 or later. iOS development requires full Xcode and an app
 
 ## Mobile connection flow
 
-The app opens the Computers chooser. Pair a nearby computer with its QR code, or enter pairing details manually. Saved computers reconnect without another secret; only one computer is controlled at a time. Local discovery can find new servers and recover a saved server after its IP address changes, while preserving certificate verification. See [saved computers](COMPUTERS.md).
+The app opens the Computers chooser. Pair a nearby computer with its QR code, or enter pairing details manually. Saved computers reconnect without another secret; only one computer is controlled at a time. Local discovery can find new servers and recover a saved server after its IP address changes, while preserving certificate verification. See [saved computers](../docs/mobile/saved-computers.md).
 
 Control sessions are foreground-only. Backgrounding or disconnecting clears pending input. Automatic recovery retries transient failures with bounded backoff; manual disconnect stops recovery. Changed certificates and rejected trust require attention rather than silently accepting a new identity.
 
-The input pipeline allows up to four plain movements in flight; clicks, keyboard, volume and dragging respect ordered acknowledgement barriers. Stale input expires, and adaptive stall detection pauses controls before reconnecting. See [input timing and diagnostics](INPUT-LATENCY.md) for the current limits rather than duplicating them here.
+The input pipeline allows up to four plain movements in flight; clicks, keyboard, volume and dragging respect ordered acknowledgement barriers. Stale input expires, and adaptive stall detection pauses controls before reconnecting. See [input timing and diagnostics](../docs/design/input-timing.md) for the current limits rather than duplicating them here.
 
 ## Identity and storage
 
@@ -42,4 +42,4 @@ flutter build windows --release
 flutter build linux --release
 ```
 
-Build on the target's supported host. Android release signing is managed manually by the maintainer. iOS distribution requires Apple signing. Desktop builds bundle the Go helper automatically; packaging/signing instructions are in [PACKAGING.md](../PACKAGING.md). No release build alone establishes store or signing readiness.
+Build on the target’s supported host. The [mobile release workflow](../docs/release/mobile.md) signs the Android bundle for Google Play and the iOS build for App Store submission. Desktop builds bundle the Go helper automatically. See the [desktop packaging guide](../docs/release/desktop.md) for installers and signing.

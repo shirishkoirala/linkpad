@@ -1,12 +1,14 @@
-# Validation record — 14 October 2026
+# Desktop and native Android validation history
+
+> Dated test records from October and November 2026. See [GitHub Actions](https://github.com/shirishkoirala/linkpad/actions) for current automated results.
 
 1 November 2026 update: the maintainer reported successful physical Windows testing of the command-line server's controls. An incorrect system clock initially caused pairing-code expiry; correcting the clock fixed pairing. Windows GUI and installer validation are separate work.
 
-Historical results below describe their original test dates. For current Windows backend verification, see [Windows input](docs/windows-input.md). As of 1 November 2026, portable Go race tests and Windows cross-builds pass; Linux Docker also passes the Go suite. Wine-native execution on the Apple Silicon host is blocked by a Rosetta GDT error before tests run. Native Windows CI subsequently passed, including the input smoke test ([run](https://github.com/shirishkoirala/linkpad/actions/runs/41291427811)). The GUI/installer workflow built the x86_64 installer, installed it into a test directory, verified a visible GUI and its bundled TCP server child, and verified helper shutdown when the GUI exits ([run](https://github.com/shirishkoirala/linkpad/actions/runs/41292732959)). The downloaded installer checksum was verified locally. Physical GUI/tray/startup testing and Windows code signing remain pending.
+Historical results below describe their original test dates. For current Windows backend verification, see [Windows input](../desktop/windows-input.md). As of 1 November 2026, portable Go race tests and Windows cross-builds pass; Linux Docker also passes the Go suite. Wine-native execution on the Apple Silicon host is blocked by a Rosetta GDT error before tests run. Native Windows CI subsequently passed, including the input smoke test ([run](https://github.com/shirishkoirala/linkpad/actions/runs/41291427811)). The GUI/installer workflow built the x86_64 installer, installed it into a test directory, verified a visible GUI and its bundled TCP server child, and verified helper shutdown when the GUI exits ([run](https://github.com/shirishkoirala/linkpad/actions/runs/41292732959)). The downloaded installer checksum was verified locally. Physical GUI/tray/startup testing and Windows code signing remain pending.
 
 Local environment: macOS arm64, Go 1.26.5, JDK 17, Android SDK 35.
 
-## Passed
+## Checks passed — 14 October 2026
 
 - `go test -race ./...`: persistent identity, private key permissions, wrong server pin rejection, mutual TLS client-certificate requirement, unpaired-device denial, bad/expired/single-use pairing tokens, concurrent token consumption, failed persistence, persisted trust, negotiated capability dispatch, malformed/version-mismatched messages, oversized frames, denied browser Origin and pointer bounds. Pointer integration uses a fake backend; it does not inject input into the developer machine.
 - `go vet ./...`.
@@ -28,7 +30,7 @@ The standalone `android/` project was retired on 30 October 2026. The following 
 
 The first two overlapping Android build attempts conflicted over generated resource files. They were discarded; the final clean build above ran alone and passed.
 
-## Not verified / incomplete
+## Open checks as of 14 October 2026
 
 - Physical Android-to-macOS pairing and pointer interaction; Android Keystore/TLS interoperability on a real device.
 - Actual macOS Accessibility permission flow, cursor movement and click behavior on hardware. Native code compiles, but input injection has not been performed.
@@ -36,7 +38,7 @@ The first two overlapping Android build attempts conflicted over generated resou
 - GitHub Actions execution: workflow is provided, no remote repository has been published.
 - Independent security review, multi-peer load/denial-of-service behavior or certificate renewal.
 
-See README for the full feature limits.
+See the [main README](../../README.md) for current feature limits.
 
 ## Linux X11 backend — 15 October 2026
 

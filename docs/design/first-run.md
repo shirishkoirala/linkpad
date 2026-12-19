@@ -1,4 +1,6 @@
-# First installation and setup
+# First-run setup design
+
+For installation and setup instructions, see the [desktop guide](../desktop/README.md).
 
 The core guided setup is implemented. The goal is a working phone-to-computer
 input session, rather than just a successful installation or network connection.
@@ -144,14 +146,9 @@ expired QR, app suspension, network changes, and permission revocation must not
 erase trusted device identities. Reopening an existing session should not
 silently enroll another device or auto-enable login startup.
 
-## Current gaps and implementation order
+## Original gaps and implementation plan
 
-The current desktop app starts its helper immediately, places Accessibility
-instructions in preferences, and requires a manual helper restart. Input plugin
-availability is selected at helper startup. The QR UI is usable even when input
-is unavailable. The phone scanner currently maps all camera errors to one
-settings/manual-entry message. These behaviors account for much of the earlier
-"connected but not working" confusion.
+Before guided setup, the desktop app required a manual helper restart after granting Accessibility access. It showed the QR code even when desktop input was unavailable. The phone scanner used one recovery message for all camera errors. These gaps informed the implementation plan below.
 
 1. Add a desktop readiness/setup state model and resumable guided screen, with
    backend checks driving each step. Start with Mac permission recovery and

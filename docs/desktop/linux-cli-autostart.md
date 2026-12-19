@@ -1,4 +1,6 @@
-# Run Linkpad automatically on Linux desktop login
+# Start the Linux command-line server at login
+
+This guide is for the standalone Go server and for migrating an old system service. The [graphical desktop app](README.md#tray-and-startup) has a **Start at Login** option in its settings.
 
 This setup runs Linkpad as your desktop user and restarts it at each graphical login with the current X11 display credentials. It avoids keeping a system service attached to an old desktop session after logout.
 

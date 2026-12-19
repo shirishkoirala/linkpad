@@ -1,14 +1,14 @@
 # Linkpad v0.1.0 release plan
 
-Updated: 30 October 2026
+> November 2026 planning snapshot. For release procedures, see the [desktop guide](desktop.md) and [mobile store guide](mobile.md).
 
-## Current status
+## Status as of 1 November 2026
 
 1 November 2026: Android and iOS release steps are complete, as reported by the maintainer. Public store availability has not been independently verified. Desktop distribution through GitHub Actions is the next release task.
 
-Desktop automation: `.github/workflows/desktop-release.yml` builds Linux x86_64, macOS and Windows x86_64 installers. Manual runs produce artifacts, with optional draft-release creation; version tags create draft releases. See [PACKAGING.md](../PACKAGING.md) for triggers and signing requirements. Public Mac distribution remains pending Developer ID signing/notarization, and Windows code signing is not configured yet.
+Desktop automation: `.github/workflows/desktop-release.yml` builds Linux x86_64, macOS and Windows x86_64 installers. Manual runs produce artifacts, with optional draft-release creation; version tags create draft releases. See [desktop packaging guide](desktop.md) for triggers and signing requirements. Public Mac distribution remains pending Developer ID signing/notarization, and Windows code signing is not configured yet.
 
-Mobile automation: a version tag on `master` builds Android and iOS and submits both to their stores. See [Mobile store releases](mobile-release.md) for environment setup and release steps.
+Mobile automation: a version tag on `master` builds Android and iOS and submits both to their stores. See [Mobile store releases](mobile.md) for environment setup and release steps.
 
 The release app identifier is `com.shirishkoirala.linkpad` for Android, iOS, macOS and Linux. Apple test targets use the `.RunnerTests` suffix. Earlier development identifiers are retired; mobile builds with this identifier install as a separate app and may require pairing again. Store records must use the new identifier.
 
@@ -17,7 +17,7 @@ Mac, Linux, Android and iOS have had hands-on testing. Windows final testing is 
 Known follow-ups:
 
 - [ ] Complete Windows testing and confirm the Windows build and installer are ready.
-- Windows Go input controls passed maintainer testing on a physical PC. The shared Windows GUI, installer and CI smoke test are implemented; physical installer/tray/startup testing remains pending. See [Windows input](windows-input.md).
+- Windows Go input controls passed maintainer testing on a physical PC. The shared Windows GUI, installer and CI smoke test are implemented; physical installer/tray/startup testing remains pending. See [Windows input](../desktop/windows-input.md).
 - [ ] Investigate Linux volume controls. Media key mappings and Xfce shortcuts are present, but end-to-end operation is not verified. The requested Docker investigation is pending.
 - [ ] Confirm the smaller Android adaptive icon fits the launcher mask on the physical device.
 

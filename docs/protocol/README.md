@@ -30,7 +30,7 @@ Pointer, scroll and drag movement deltas are bounded to `[-500,500]`. Keyboard k
 
 ## Ordering and timing
 
-The controller allows up to four plain movement messages in flight, with a 16 ms transmission cadence. Other input waits for ordered acknowledgement barriers. Input is bounded and stale motion expires; queued keyboard and control actions follow their own ordering rules. Clicks are not intentionally discarded merely because movement is awaiting acknowledgement. See [input timing](../../app/INPUT-LATENCY.md) for the client's current stall budgets and response timeout.
+The controller allows up to four plain movement messages in flight, with a 16 ms transmission cadence. Other input waits for ordered acknowledgement barriers. Input is bounded and stale motion expires; queued keyboard and control actions follow their own ordering rules. Clicks are not intentionally discarded merely because movement is awaiting acknowledgement. See [input timing](../design/input-timing.md) for the client's current stall budgets and response timeout.
 
 ACKs match messages in WebSocket order. There are no request IDs or exactly-once delivery guarantees. Already transmitted input cannot be recalled, and input whose acknowledgement was lost is not automatically replayed. Reconnect verifies the same identity and renegotiates capabilities.
 

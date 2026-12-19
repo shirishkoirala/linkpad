@@ -21,6 +21,10 @@ The mobile scanner rejects codes exceeding 4096 UTF-8 bytes, unsupported formats
 
 The QR must be scanned directly from the computer the user intends to trust. A QR received through an untrusted network does not independently authenticate that computer. Anyone with a copy of a live QR has its enrollment secret; PNG copies should be kept private. A code displayed after the window expires is no longer usable, even if it remains visible in terminal history or a PNG.
 
-An explicit listener address is advertised as written. A wildcard listener chooses an active LAN address, preferring private IPv4 on non-virtual interfaces. On a multi-interface machine, `-advertise wss://LAN-IP:PORT/ws` overrides that choice. A loopback listener's QR is only usable on that computer; use a reachable LAN listener for a phone. QR pairing does not implement mDNS discovery or update previously saved IP addresses.
+An explicit listener address is advertised as written. A wildcard listener chooses an active LAN address, preferring private IPv4 on non-virtual interfaces. On a multi-interface machine, `-advertise wss://LAN-IP:PORT/ws` overrides that choice. A loopback listener's QR is only usable on that computer; use a reachable LAN listener for a phone. See [local discovery and address recovery](../design/local-discovery.md) for how already-paired computers reconnect after an address change.
 
 `testdata/pairing.json` is shared by the Go QR encoder/independent decoder tests and Dart invitation-parser tests.
+
+## Requesting a QR on the desktop
+
+From a nearby computer entry, the phone can send `POST /pairing/request` after checking the server certificate against the advertised fingerprint. The desktop requires a client certificate with valid dates, rate-limits accepted requests to one per ten seconds, and returns HTTP 202 with an empty body when it accepts a request. The desktop shows the active invitation or creates one if needed. The request grants no trust and returns no pairing secret. If this endpoint is unavailable, open the pairing screen on the desktop and scan its code manually.

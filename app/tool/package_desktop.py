@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package release desktop bundles; see PACKAGING.md. Requires Python 3.10+."""
+"""Package release desktop bundles; see docs/release/desktop.md. Requires Python 3.10+."""
 import argparse
 import hashlib
 import os

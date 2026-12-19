@@ -1,6 +1,6 @@
 # Flutter validation — 14 October 2026
 
-> Historical development record. Counts, versions and pending checks below describe the original stages, not the current release. See [current validation](../VALIDATION.md), [release status](../docs/release-plan.md) and [GitHub Actions](https://github.com/shirishkoirala/linkpad/actions) for current results.
+> Historical development record. Counts, versions and pending checks below describe the original stages, not the current release. See the [desktop and native Android verification record](desktop-and-native-android.md) for related history and [GitHub Actions](https://github.com/shirishkoirala/linkpad/actions) for current automated results.
 
 Environment: macOS arm64, Flutter 3.32.5 stable, Dart 3.8.1.
 
@@ -44,3 +44,9 @@ QR release build installed and launched on the paired iPhone. The CLI integratio
 ## Cross-platform input status — 15 October 2026
 
 The mobile status for an empty input capability list now reads “Connected • desktop input unavailable” instead of incorrectly requesting macOS Accessibility permission on Linux. All 35 Flutter tests passed, and the release was rebuilt and launched on the iPhone.
+
+## Nearby computers, QR requests, and volume — 26–28 October 2026
+
+- Local discovery recovery was exercised with a native iOS client and a Linux desktop server. Go and Flutter regression tests covered advertisement lifecycle, rejecting mismatched certificates, and ignoring late recovery results after forgetting a computer.
+- A macOS desktop build accepted a phone's QR display request and showed a pairing invitation without enrolling the requesting client.
+- The Linux X11 integration test observed volume key press and release events. Flutter regression coverage verified that slow acknowledgements do not queue extra hold-to-repeat volume commands.

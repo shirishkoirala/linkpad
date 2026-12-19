@@ -40,7 +40,7 @@ flutter analyze
 flutter test --concurrency=1
 ```
 
-Build affected platforms as well. See [PACKAGING.md](PACKAGING.md) for dependencies and [Windows input](docs/windows-input.md) for native and Docker test limits. A successful cross-build is not a substitute for native input testing.
+Build affected platforms as well. See [desktop packaging guide](docs/release/desktop.md) for dependencies and [Windows input](docs/desktop/windows-input.md) for native and Docker test limits. A successful cross-build is not a substitute for native input testing.
 
 ## Clean up merged branches
 
