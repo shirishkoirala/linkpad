@@ -27,6 +27,17 @@ flutter test --concurrency=1
 
 Build affected platforms as well. See [PACKAGING.md](PACKAGING.md) for dependencies and [Windows input](docs/windows-input.md) for native and Docker test limits. A successful cross-build is not a substitute for native input testing.
 
+## Clean up merged branches
+
+With `just` installed, preview branches whose tips are merged into `origin/dev`:
+
+```sh
+just clean-branches
+just clean-branches --remote
+```
+
+Add `--apply` to delete the listed branches. Without `--remote`, deletion is local only. You can also run `bash scripts/clean-merged-branches` from the repository root with the same flags. The command fetches and prunes `origin`, skips `dev`, `master`, `main`, and branches checked out in any worktree, and leaves squash-merged branches for manual review when their original commits are absent from `origin/dev`.
+
 ## Compatibility and security
 
 Keep the wire specification, JSON schema, Go server and Flutter clients consistent. Negotiate new capabilities so older peers remain usable. Advertise input only when a working backend and the necessary desktop permissions are available.
