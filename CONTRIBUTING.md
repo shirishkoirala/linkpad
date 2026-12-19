@@ -2,6 +2,21 @@
 
 Open issues and pull requests in [shirishkoirala/linkpad](https://github.com/shirishkoirala/linkpad). Keep changes focused on a concrete behavior, with tests appropriate to the risk.
 
+## Branch names
+
+Use `<type>/<short-kebab-case-description>` for new work. Branch from `dev` for routine changes and target `dev` in the pull request.
+
+| Prefix | Use | Example |
+| --- | --- | --- |
+| `feature/` | New user-facing behavior | `feature/custom-keyboard-shortcuts` |
+| `fix/` | A bug fix for the normal development cycle | `fix/pairing-qr-decoding` |
+| `hotfix/` | An urgent fix for a shipped release | `hotfix/desktop-startup-crash` |
+| `docs/` | Documentation-only changes | `docs/desktop-setup` |
+| `chore/` | Tooling, CI, or repository maintenance | `chore/branch-cleanup-command` |
+| `refactor/` | Code or project layout changes that preserve behavior | `refactor/reorganize-app-server` |
+
+For a hotfix, branch from the affected release branch or tag and bring the fix back into `dev`.
+
 ## Checks
 
 Run the Go checks from `server/`:
