@@ -41,7 +41,7 @@ Raw UI renders are retained under `screenshots/`. The screenshot tool uses the e
 
 To regenerate:
 
-1. From `mobile/`, run `flutter test tool/store_screenshots_test.dart --concurrency=1`. On macOS this loads installed San Francisco fonts for iOS; Android uses Flutter's bundled Roboto fonts.
-2. From the repository root, run `node mobile/tool/export_store_panels.cjs` with Playwright available through `NODE_PATH`. Set `CHROME_PATH` if Chrome is not at the default macOS path.
+1. From `app/`, run `flutter test tool/store_screenshots_test.dart --concurrency=1`. On macOS this loads installed San Francisco fonts for iOS; Android uses Flutter's bundled Roboto fonts.
+2. From the repository root, run `node app/tool/export_store_panels.cjs` with Playwright available through `NODE_PATH`. Set `CHROME_PATH` if Chrome is not at the default macOS path.
 
 The generator checks each screen for Flutter rendering exceptions. Panel exports wait for fonts and all source images to load. Design review corrected caption overlap, missing default image sources and tinted shadows; no design rules were suppressed.

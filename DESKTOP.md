@@ -51,7 +51,7 @@ Native backends provide cursor movement, complete clicks, leased dragging, scrol
 
 ## Build and package
 
-From `mobile/`, use the target's supported host:
+From `app/`, use the target's supported host:
 
 ```sh
 flutter pub get
@@ -65,7 +65,7 @@ Build only the relevant target on each machine. Native build tooling and Go are 
 For Linux container verification on a Mac or Linux Docker host, from the repository root:
 
 ```sh
-python3 mobile/tool/test_linux_container.py
+python3 app/tool/test_linux_container.py
 ```
 
 The tool stages source files into a temporary context, builds Linux x86_64, and runs isolated Xvfb input checks, Flutter tests and GTK helper lifecycle checks. It does not mount the host display or pairing state. Results go under `bin/linux-container-test/`; container results do not replace physical desktop testing.

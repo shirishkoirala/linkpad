@@ -6,7 +6,7 @@ import subprocess
 import time
 
 binary = Path(os.environ.get('LINKPAD_DESKTOP_SMOKE_BINARY',
-                            '/work/mobile/build/linux/x64/release/bundle/linkpad_controller'))
+                            '/work/app/build/linux/x64/release/bundle/linkpad_controller'))
 log_path = Path('/results/desktop-startup.log')
 
 def listening():

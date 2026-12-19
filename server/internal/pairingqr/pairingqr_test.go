@@ -14,12 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/liyue201/goqr"
+	"github.com/makiuchi-d/gozxing"
+	"github.com/makiuchi-d/gozxing/qrcode"
 )
 
 func fixture(t *testing.T) Invitation {
 	t.Helper()
-	data, err := os.ReadFile("../../protocol/testdata/pairing.json")
+	data, err := os.ReadFile("../../../docs/protocol/testdata/pairing.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,12 +33,16 @@ func fixture(t *testing.T) Invitation {
 
 func verifyCode(t *testing.T, img image.Image, invitation Invitation) {
 	t.Helper()
-	codes, err := goqr.Recognize(img)
-	if err != nil || len(codes) != 1 {
-		t.Fatalf("unreadable QR: count=%d error=%v", len(codes), err)
+	bitmap, err := gozxing.NewBinaryBitmapFromImage(img)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, err := qrcode.NewQRCodeReader().Decode(bitmap, nil)
+	if err != nil {
+		t.Fatalf("unreadable QR: %v", err)
 	}
 	var decoded Invitation
-	if err = json.Unmarshal(codes[0].Payload, &decoded); err != nil {
+	if err = json.Unmarshal([]byte(code.GetText()), &decoded); err != nil {
 		t.Fatal(err)
 	}
 	if decoded != invitation {
@@ -47,6 +52,8 @@ func verifyCode(t *testing.T, img image.Image, invitation Invitation) {
 
 func TestPNGPairingRoundTrip(t *testing.T) {
 	i := fixture(t)
+	// A long run of digits makes the encoder use QR numeric mode.
+	i.Fingerprint = strings.Repeat("12345678", 8)
 	path := filepath.Join(t.TempDir(), "pairing.png")
 	if err := i.WritePNG(path); err != nil {
 		t.Fatal(err)

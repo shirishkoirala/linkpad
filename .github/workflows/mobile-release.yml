@@ -9,7 +9,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: mobile
+    working-directory: app
 
 env:
   FASTLANE_SKIP_UPDATE_CHECK: '1'
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: linkpad-unsigned-bundle
-          path: mobile/build/app/outputs/bundle/release/app-release.aab
+          path: app/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 7
 

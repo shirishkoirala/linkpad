@@ -30,13 +30,13 @@ jobs:
         run: |
           import os, re
           from pathlib import Path
-          text = Path('mobile/pubspec.yaml').read_text()
+          text = Path('app/pubspec.yaml').read_text()
           version = re.search(r'^version:\s*(\S+)', text, re.M)[1].split('+')[0]
           if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?', version):
               raise SystemExit('Invalid desktop release version')
           ref = os.environ['GITHUB_REF']
           if ref.startswith('refs/tags/') and ref != f'refs/tags/v{version}':
-              raise SystemExit('Tag must match the version in mobile/pubspec.yaml')
+              raise SystemExit('Tag must match the version in app/pubspec.yaml')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f'version={version}\n')
 
@@ -52,7 +52,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
           cache: true
       - uses: actions/setup-python@v5
         with:
@@ -68,26 +69,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev libjsoncpp-dev libayatana-appindicator3-dev dpkg-dev
       - run: flutter pub get
-        working-directory: mobile
+        working-directory: app
       - run: go test -race ./...
+        working-directory: server
       - run: go vet ./...
-      - run: python mobile/tool/test_package_windows.py
+        working-directory: server
+      - run: python app/tool/test_package_windows.py
       - run: flutter analyze
-        working-directory: mobile
+        working-directory: app
       - run: flutter test --concurrency=1
-        working-directory: mobile
+        working-directory: app
       - name: Build Linux bundle and installer
         if: runner.os == 'Linux'
         run: |
           flutter build linux --release
           python3 tool/package_desktop.py linux
-        working-directory: mobile
+        working-directory: app
       - name: Build Windows app and installer
         if: runner.os == 'Windows'
         run: |
           flutter build windows --release
           python tool/package_desktop.py windows
-        working-directory: mobile
+        working-directory: app
       - name: Install and launch Windows app
         if: runner.os == 'Windows'
         shell: pwsh
@@ -96,7 +99,7 @@ jobs:
           $directory = Join-Path $env:RUNNER_TEMP 'Linkpad smoke install'
           $result = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$directory`"") -Wait -PassThru
           if ($result.ExitCode -ne 0) { throw "Installer failed: $($result.ExitCode)" }
-          python mobile/tool/windows-desktop-smoke.py "$directory/Linkpad.exe"
+          python app/tool/windows-desktop-smoke.py "$directory/Linkpad.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Installed Windows GUI smoke test failed' }
       - name: Build and package Mac app
         if: runner.os == 'macOS'
@@ -116,7 +119,7 @@ jobs:
           done
           if [[ "$configured" == 0 ]]; then
             echo '::warning::No Mac signing secrets: producing a local testing DMG, not a notarized public installer.'
-            python3 mobile/tool/package_desktop.py macos
+            python3 app/tool/package_desktop.py macos
             exit 0
           fi
           for name in "${variables[@]}"; do
@@ -134,7 +137,7 @@ jobs:
           security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -k "$password" "$keychain"
           xcrun notarytool store-credentials linkpad-ci --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD"
-          python3 mobile/tool/package_desktop.py macos --identity "$MACOS_SIGNING_IDENTITY" --notary-profile linkpad-ci
+          python3 app/tool/package_desktop.py macos --identity "$MACOS_SIGNING_IDENTITY" --notary-profile linkpad-ci
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
