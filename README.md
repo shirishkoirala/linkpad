@@ -56,22 +56,24 @@ Linkpad sends input commands; it does **not** stream the computer's screen. Inte
 
 Connections use TLS 1.3 with mutual certificate authentication. Initial pairing verifies the desktop certificate fingerprint and a short-lived secret; subsequent connections verify the saved identity. Private identities and saved pairing information remain on the user's devices. The mobile app uses platform secure storage for its private authentication material.
 
-Keep QR codes, pairing secrets and private keys private. Removing or replacing a desktop identity requires pairing again. Review the [privacy policy](https://shirishkoirala.com/linkpad-privacy/), [security notes](SECURITY.md) and [pairing protocol](protocol/pairing.md) for more detail.
+Keep QR codes, pairing secrets and private keys private. Removing or replacing a desktop identity requires pairing again. Review the [privacy policy](https://shirishkoirala.com/linkpad-privacy/), [security notes](SECURITY.md) and [pairing protocol](docs/protocol/pairing.md) for more detail.
 
 ## Build from source
 
-Use the Go version specified in [go.mod](go.mod) and Flutter **3.47.7**, matching CI. Install the platform build tools: Xcode for Apple platforms, Android SDK and a compatible JDK for Android, Visual Studio's C++ desktop workload for Windows, or GTK/CMake/Ninja development packages for Linux. See [PACKAGING.md](PACKAGING.md) for desktop dependencies and installer tooling.
+Use the Go version specified in [server/go.mod](server/go.mod) and Flutter **3.47.7**, matching CI. Install the platform build tools: Xcode for Apple platforms, Android SDK and a compatible JDK for Android, Visual Studio's C++ desktop workload for Windows, or GTK/CMake/Ninja development packages for Linux. See [desktop packaging guide](docs/release/desktop.md) for desktop dependencies and installer tooling.
 
 ### Flutter apps
 
+Open `app/` in Android Studio.
+
 ```sh
-cd mobile
+cd app
 flutter pub get
 flutter analyze
 flutter test --concurrency=1
 ```
 
-Build the target you need from `mobile/`:
+Build the target you need from `app/`:
 
 ```sh
 flutter build macos --release
@@ -85,19 +87,19 @@ Run each build on its supported host platform. Desktop builds bundle the Go help
 
 ### Command-line desktop server
 
-The terminal server remains available alongside the graphical app:
+The terminal server remains available alongside the graphical app. Run these commands from `server/`:
 
 ```sh
 go test -race ./...
 go vet ./...
-go build -o bin/linkpad ./cmd/linkpad
-./bin/linkpad -listen 0.0.0.0:4747 -pair -allow-pointer
+go build -o ../bin/linkpad .
+../bin/linkpad -listen 0.0.0.0:4747 -pair -allow-pointer
 ```
 
 On Windows:
 
 ```powershell
-go build -o linkpad-windows-x86_64.exe ./cmd/linkpad
+go build -o linkpad-windows-x86_64.exe .
 .\linkpad-windows-x86_64.exe -listen 0.0.0.0:4747 -pair -allow-pointer
 ```
 
@@ -109,29 +111,29 @@ Only run one server on the same port. The default CLI listener is loopback; a ph
 
 To create a release:
 
-1. Set `mobile/pubspec.yaml` to the intended version, for example `0.1.1+2`, then commit and push it.
+1. Set `app/pubspec.yaml` to the intended version, for example `0.1.1+2`, then commit and push it.
 2. Create and push the matching tag, for example `v0.1.1`. Omit the `+build` suffix from the tag.
 3. Actions builds the installers, verifies checksums and creates a **draft GitHub Release**.
 4. Review the artifacts and notes, complete physical installation checks, then publish the draft.
 
 Manual runs from **Actions → Desktop release → Run workflow** produce artifacts by default. Select **Create/update a draft release** when wanted. A published release cannot be overwritten, and an existing draft from another commit must be removed or replaced with a new version before retrying. Keep a correctly created tag when removing an obsolete draft.
 
-See [PACKAGING.md](PACKAGING.md) for artifact locations, signing/notarization secrets and local packaging. Public Mac signing/notarization and Windows code signing remain separate release requirements.
+See [desktop packaging guide](docs/release/desktop.md) for artifact locations, signing/notarization secrets and local packaging. Public Mac signing/notarization and Windows code signing remain separate release requirements.
 
 ## Project and testing
 
 | Path | Purpose |
 | --- | --- |
-| `mobile/` | Flutter mobile controllers and desktop apps |
-| `cmd/linkpad/` | Go server and command-line controller |
-| `internal/pointer/` | macOS CoreGraphics, Windows SendInput and Linux XTEST input backends |
-| `internal/node/` | Sessions, pairing, trusted devices and input coordination |
-| `internal/identity/` | Private identities and TLS certificate pinning |
-| `protocol/` | Message schemas and capability specifications |
+| `app/` | Flutter mobile controllers and desktop apps |
+| `server/` | Go server and command-line controller |
+| `server/internal/pointer/` | macOS CoreGraphics, Windows SendInput and Linux XTEST input backends |
+| `server/internal/node/` | Sessions, pairing, trusted devices and input coordination |
+| `server/internal/identity/` | Private identities and TLS certificate pinning |
+| `docs/protocol/` | Message schemas and capability specifications |
 | `assets/release/` | Store descriptions, promotional graphics and screenshot assets |
 | `.github/workflows/` | Automated tests, builds and desktop release workflow |
 
-See [VALIDATION.md](VALIDATION.md) for test history, [Windows input](docs/windows-input.md) for native and Docker/Wine test details, and the [release plan](docs/release-plan.md) for outstanding work. Docker checks do not replace physical desktop testing.
+See the [documentation index](docs/README.md) for setup guides, release instructions, protocol specs, and validation records.
 
 ## Support and contributing
 

@@ -14,7 +14,7 @@ assets = output / "assets"
 assets.mkdir(exist_ok=True)
 for mode in ("touchpad", "remote", "keyboard"):
     shutil.copy2(root / "assets/release/screenshots/iOS" / f"{mode}.png", assets / f"{mode}.png")
-shutil.copy2(root / "mobile/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png", assets / "icon.png")
+shutil.copy2(root / "app/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png", assets / "icon.png")
 shutil.copy2(root / "assets/release/social-preview.png", assets / "social-preview.png")
 if len(sys.argv) > 1:
     release = json.loads(Path(sys.argv[1]).read_text())

@@ -1,0 +1,126 @@
+name: Mobile store release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: app
+
+env:
+  FASTLANE_SKIP_UPDATE_CHECK: '1'
+  FASTLANE_OPT_OUT_USAGE: '1'
+
+jobs:
+  android-bundle:
+    if: github.repository == 'shirishkoirala/linkpad' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash tool/release/check-release-tag.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build unsigned Android App Bundle
+        env:
+          LINKPAD_UNSIGNED_BUNDLE: 'true'
+        run: flutter build appbundle --release --no-pub
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linkpad-unsigned-bundle
+          path: app/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-android:
+    needs: android-bundle
+    runs-on: ubuntu-24.04
+    environment: google-play-production
+    concurrency: google-play-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash tool/release/check-release-tag.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: linkpad-unsigned-bundle
+          path: ${{ runner.temp }}/unsigned
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - run: gem install fastlane --version 2.242.0 --no-document
+      - name: Sign Android App Bundle
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bash tool/release/sign-android.sh "$RUNNER_TEMP/unsigned/app-release.aab" "$RUNNER_TEMP/linkpad.aab"
+      - name: Publish to Google Play production
+        env:
+          PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
+        run: bash tool/release/upload-play.sh "$RUNNER_TEMP/linkpad.aab"
+
+  publish-ios:
+    needs: android-bundle
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    environment: app-store-production
+    concurrency: app-store-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash tool/release/check-release-tag.sh
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - run: gem install fastlane --version 2.242.0 --no-document
+      - name: Prepare Flutter and CocoaPods
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build ios --release --config-only --no-codesign --no-pub
+          cd ios
+          pod install --deployment
+      - name: Build signed IPA
+        env:
+          IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: bash tool/release/build-ios.sh
+      - name: Submit to App Review
+        env:
+          APP_STORE_CONNECT_KEY_JSON: ${{ secrets.APP_STORE_CONNECT_KEY_JSON }}
+        run: fastlane publish_ios

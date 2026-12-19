@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+apply=false
+remote=false
+for option in "$@"; do
+  case "$option" in
+    --apply) apply=true ;;
+    --remote) remote=true ;;
+    -h|--help)
+      printf 'Usage: %s [--apply] [--remote]\n' "${0##*/}"
+      printf 'Preview local branches merged into origin/dev. Use --remote to include origin branches and --apply to delete candidates.\n'
+      exit 0
+      ;;
+    *)
+      printf 'Unknown option: %s\n' "$option" >&2
+      exit 2
+      ;;
+  esac
+done
+
+git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+base=$(git rev-parse --verify 'refs/remotes/origin/dev^{commit}')
+checked_out=$(git worktree list --porcelain | sed -n 's/^branch refs\/heads\///p')
+
+protected() {
+  case "$1" in
+    dev|master|main) return 0 ;;
+  esac
+  printf '%s\n' "$checked_out" | grep -Fxq -- "$1"
+}
+
+if "$apply"; then
+  action=Delete
+else
+  action='Would delete'
+fi
+
+local_refs=$(git for-each-ref --merged="$base" --format='%(refname)' refs/heads/)
+status=0
+while IFS= read -r ref; do
+  [[ -n "$ref" ]] || continue
+  branch=${ref#refs/heads/}
+  protected "$branch" && continue
+  printf '%s local branch %s\n' "$action" "$branch"
+  if "$apply"; then
+    git branch -d -- "$branch" || status=1
+  fi
+done <<< "$local_refs"
+
+if "$remote"; then
+  remote_refs=$(git for-each-ref --merged="$base" --format='%(objectname) %(refname) %(symref)' refs/remotes/origin/)
+  while read -r commit ref symbolic; do
+    [[ -n "$ref" && -z "$symbolic" ]] || continue
+    branch=${ref#refs/remotes/origin/}
+    protected "$branch" && continue
+    printf '%s origin branch %s\n' "$action" "$branch"
+    if "$apply"; then
+      # Refuse deletion if the branch changed on origin since the fetch.
+      git push --force-with-lease="refs/heads/$branch:$commit" origin ":refs/heads/$branch" || status=1
+    fi
+  done <<< "$remote_refs"
+fi
+
+exit "$status"
